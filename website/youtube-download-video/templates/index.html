@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>YT Downloader</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #ff416c, #ff4b2b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.9rem;
+      margin-bottom: 30px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.3s;
+    }
+
+    input[type="text"]:focus { border-color: #ff416c; }
+    input::placeholder { color: rgba(255,255,255,0.35); }
+
+    button {
+      padding: 14px 22px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.3s;
+    }
+
+    .btn-info {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .btn-info:hover { background: rgba(255,255,255,0.2); }
+
+    select {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select option { background: #302b63; }
+
+    .btn-download {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(90deg, #ff416c, #ff4b2b);
+      color: #fff;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-download:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-download:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    #preview {
+      background: rgba(255,255,255,0.05);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: none;
+      align-items: center;
+      gap: 16px;
+    }
+
+    #preview img {
+      width: 120px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    #preview .meta { flex: 1; }
+    #preview .meta h3 { font-size: 0.95rem; margin-bottom: 4px; }
+    #preview .meta p  { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+
+    #progress-wrap {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .progress-bar-bg {
+      background: rgba(255,255,255,0.1);
+      border-radius: 100px;
+      height: 10px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, #ff416c, #ff4b2b);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.6);
+    }
+
+    #status-msg {
+      text-align: center;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .download-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      padding: 14px;
+      background: linear-gradient(90deg, #11998e, #38ef7d);
+      color: #fff;
+      border-radius: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: opacity 0.3s;
+    }
+
+    .download-link:hover { opacity: 0.85; }
+
+    .error-msg {
+      background: rgba(255, 65, 108, 0.2);
+      border: 1px solid rgba(255,65,108,0.4);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: #ff9aaa;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>🎬 YT Downloader</h1>
+  <p class="subtitle">Paste a YouTube link and download instantly</p>
+
+  <div class="input-row">
+    <input type="text" id="url-input" placeholder="https://www.youtube.com/watch?v=..." />
+    <button class="btn-info" onclick="fetchInfo()">🔍</button>
+  </div>
+
+  <div id="preview">
+    <img id="thumb" src="" alt="thumbnail"/>
+    <div class="meta">
+      <h3 id="vid-title"></h3>
+      <p id="vid-meta"></p>
+    </div>
+  </div>
+
+  <select id="quality">
+    <option value="best">⭐ Best Quality</option>
+    <option value="1080p">🎥 1080p Full HD</option>
+    <option value="720p" selected>📺 720p HD</option>
+    <option value="480p">📱 480p SD</option>
+    <option value="360p">💾 360p Low</option>
+    <option value="audio">🎵 Audio Only (M4A)</option>
+  </select>
+
+  <button class="btn-download" id="dl-btn" onclick="startDownload()">⬇️ Download</button>
+
+  <div id="progress-wrap">
+    <div class="progress-info">
+      <span id="pct-label">0%</span>
+      <span id="speed-label"></span>
+      <span id="eta-label"></span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-bar"></div>
+    </div>
+    <p id="status-msg">Starting...</p>
+  </div>
+
+  <div id="error-box" class="error-msg" style="display:none;"></div>
+</div>
+
+<script>
+  let pollInterval = null;
+
+  function fmtDuration(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return `${m}:${s.toString().padStart(2,'0')}`;
+  }
+
+  function fmtViews(n) {
+    if (n >= 1e6) return (n/1e6).toFixed(1)+'M views';
+    if (n >= 1e3) return (n/1e3).toFixed(1)+'K views';
+    return n+' views';
+  }
+
+  async function fetchInfo() {
+    const url = document.getElementById('url-input').value.trim();
+    if (!url) return;
+    document.getElementById('error-box').style.display = 'none';
+    try {
+      const res  = await fetch('/info', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({url}) });
+      const data = await res.json();
+      if (data.error) { showError(data.error); return; }
+      document.getElementById('thumb').src      = data.thumbnail;
+      document.getElementById('vid-title').textContent = data.title;
+      document.getElementById('vid-meta').textContent  =
+        `${data.uploader} • ${fmtDuration(data.duration)} • ${fmtViews(data.view_count)}`;
+      document.getElementById('preview').style.display = 'flex';
+    } catch(e) { showError(e.message); }
+  }
+
+  async function startDownload() {
+    const url     = document.getElementById('url-input').value.trim();
+    const quality = document.getElementById('quality').value;
+    if (!url) { showError('Please enter a YouTube URL.'); return; }
+
+    // ✅ Clear previous download buttons and reset UI
+    document.querySelectorAll('.download-link').forEach(el => el.remove());
+    document.getElementById('error-box').style.display    = 'none';
+    document.getElementById('progress-wrap').style.display = 'block';
+    document.getElementById('dl-btn').disabled             = true;
+    document.getElementById('status-msg').textContent      = 'Starting download...';
+    document.getElementById('pct-label').textContent       = '0%';
+    document.getElementById('speed-label').textContent     = '';
+    document.getElementById('eta-label').textContent       = '';
+    setBar(0);
+
+    // Clear old poll if any
+    if (pollInterval) clearInterval(pollInterval);
+
+    const res = await fetch('/download', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({url, quality}) });
+    const { job_id } = await res.json();
+
+    pollInterval = setInterval(() => pollProgress(job_id), 1000);
+  }
+
+  async function pollProgress(job_id) {
+    const res  = await fetch(`/progress/${job_id}`);
+    const data = await res.json();
+
+    if (data.status === 'downloading') {
+      const pct = parseFloat(data.percent) || 0;
+      setBar(pct);
+      document.getElementById('pct-label').textContent   = data.percent;
+      document.getElementById('speed-label').textContent = data.speed;
+      document.getElementById('eta-label').textContent   = 'ETA: ' + data.eta;
+      document.getElementById('status-msg').textContent  = 'Downloading...';
+    } else if (data.status === 'merging') {
+      setBar(99);
+      document.getElementById('status-msg').textContent = 'Merging video & audio...';
+    } else if (data.status === 'done') {
+      clearInterval(pollInterval);
+      setBar(100);
+      document.getElementById('status-msg').textContent = `✅ "${data.title}" is ready!`;
+      document.getElementById('dl-btn').disabled = false;
+
+      // ✅ Remove any duplicate buttons before adding new one
+      document.querySelectorAll('.download-link').forEach(el => el.remove());
+
+      const link = document.createElement('a');
+      link.href        = `/file/${encodeURIComponent(data.filename)}`;
+      link.className   = 'download-link';
+      link.textContent = '💾 Click to Save File';
+      link.download    = data.filename;
+      document.getElementById('progress-wrap').appendChild(link);
+    } else if (data.status === 'error') {
+      clearInterval(pollInterval);
+      document.getElementById('dl-btn').disabled = false;
+      showError(data.message);
+    }
+  }
+
+  function setBar(pct) {
+    document.getElementById('progress-bar').style.width = pct + '%';
+  }
+
+  function showError(msg) {
+    const box = document.getElementById('error-box');
+    box.textContent   = '❌ ' + msg;
+    box.style.display = 'block';
+  }
+</script>
+</body>
+</html>
